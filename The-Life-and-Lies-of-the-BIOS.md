@@ -81,3 +81,5 @@ which the [official site](https://www.gigabyte.com/Motherboard/GA-B250M-D2V-rev-
 
 ![Screenshot from 2022-10-15 03-13-55](https://user-images.githubusercontent.com/2173654/195948622-28c1aa54-aa5b-43d3-8a8b-9cce2e6c718d.png)
 
+![Screenshot from 2022-10-15 14-36-00](https://user-images.githubusercontent.com/2173654/195978537-12ffcff7-72c3-4091-b0d8-989166326495.png)
+
