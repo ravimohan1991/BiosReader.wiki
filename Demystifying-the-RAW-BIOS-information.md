@@ -1,4 +1,4 @@
-As noted [previously](https://github.com/ravimohan1991/BiosReader/wiki/The-Life-and-Lies-of-the-BIOS), BIOS is effectively "... services that form an abstraction between vendor supplied physical device and its presentation to the consumer...". Until they come up with pure refined version of BIOS reporting mechanism (please see https://www.dmtf.org/standards/smbios), let me assume whatever is being reported is true to some extent. Then the purpose of topic becomes clear. How to present the information to a Human (und not just the [bourgeoisie](https://en.wikipedia.org/wiki/Bourgeoisie) entity) such that it becomes satisfactory in all forms of comprehension.
+As noted [previously](https://github.com/ravimohan1991/BiosReader/wiki/The-Life-and-Lies-of-the-BIOS), BIOS is effectively "... services that form an abstraction between vendor supplied physical device and its presentation to the consumer...". Until they come up with pure refined version of BIOS reporting mechanism (please see https://www.dmtf.org/standards/smbios), let me assume whatever is being reported is true to some extent. Then the purpose of topic becomes clear. How to present the information to a Human (und not just the [bourgeoisie](https://en.wikipedia.org/wiki/Bourgeoisie) entity) such that it becomes satisfactory in all forms of comprehension?
 
 
 Now for reference, we shall display a table (from official resource of course)
@@ -35,4 +35,33 @@ The SMBIOS 3.0 (64-bit) entry point, described in clause 5.2.2, allows the SMBIO
 reside anywhere in 64-bit memory.
 ```
 
-I need to know what ```h``` in the table means. Assuming some basic unit of bytes in memory, I can make sense of ```buf[0x06]``` which would imply the length of the entry point in bytes (from the table). 
+I need to know what ```h``` in the table means. Assuming some basic unit of bytes in memory, I can make sense of ```buf[0x06]``` which would imply the length of the entry point in bytes (from the table). We can then use the value for verifying the integrity of the entry point structure like [so](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/private/util.c#L116)
+```
+int checksum(const u8* buf, size_t len)
+{
+	u8 sum = 0;
+	size_t a;
+
+	for (a = 0; a < len; a++)
+		sum += buf[a];
+	return (sum == 0);
+}
+```
+by ensuring that the extracted length (of the buffer, mentioned within it) sum totals to 0 (clearly indicated in the table, second row). Once we are sure that data is intact, we can merrily proceed!
+
+Next data structure that we contact with is ```QWORD``` (again clearly mentioned within the table itself). For that we need a crash course on the architecture of processors. At the time of writing, there are two types of [Instruction Set Architecture](https://en.wikipedia.org/wiki/Instruction_set_architecture) (ISA) available on wide ranges of desktops and (meh) laptops.
+1. 32-bit computing (colloquially known as x86)
+2. 64-bit computing (colloquially known as x86-64)
+
+In x86 terminology/documentation, a "word" is 16 bits because x86 evolved out of 16-bit [8086](https://en.wikipedia.org/wiki/X86).
+
+- x86 word = 2 bytes
+- x86 dword = 4 bytes (double word) (see [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L74))
+- x86 qword = 8 bytes (quad word) (see [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L76))
+
+Most x86-64 (64-bit ISAs) evolved out of 32-bit ISAs (AArch64, MIPS64, PowerPC64, etc.), or were 64-bit from the start (Alpha), so "word" means 32 bits in that context.
+
+- x86-64 word = 4 bytes
+- x86-64 dword = 8 bytes (double word), e.g. MIPS daddu is 64-bit integer add
+- x86-64 qword = 16 bytes (quad word), if supported at all.
+
