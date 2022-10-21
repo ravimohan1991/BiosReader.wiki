@@ -55,13 +55,13 @@ Next data structure that we contact with is ```QWORD``` (again clearly mentioned
 
 In x86 terminology/documentation, a "word" is 16 bits because x86 evolved out of 16-bit [8086](https://en.wikipedia.org/wiki/X86).
 
-- x86 word = 2 bytes
-- x86 dword = 4 bytes (double word) (see [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L74))
-- x86 qword = 8 bytes (quad word) (see [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L76))
+- x86 word = 2 bytes ((see [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L74)))
+- x86 dword = 4 bytes (double word) ((see [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L75)))
+- x86 qword = 8 bytes (quad word) ((see [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L76)))
 
 Most x86-64 (64-bit ISAs) evolved out of 32-bit ISAs (AArch64, MIPS64, PowerPC64, etc.), or were 64-bit from the start (Alpha), so "word" means 32 bits in that context.
 
 - x86-64 word = 4 bytes
-- x86-64 dword = 8 bytes (double word), e.g. MIPS daddu is 64-bit integer add
-- x86-64 qword = 16 bytes (quad word), if supported at all.
+- x86-64 dword = 8 bytes (double word)
+- x86-64 qword = 16 bytes (quad word), if supported at all
 
