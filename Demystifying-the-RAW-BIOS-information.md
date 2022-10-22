@@ -65,3 +65,6 @@ Most x86-64 (64-bit ISAs) evolved out of 32-bit ISAs (AArch64, MIPS64, PowerPC64
 - x86-64 dword = 8 bytes (double word)
 - x86-64 qword = 16 bytes (quad word), if supported at all
 
+Now let me focus some attention towards the (inevitable) notion of ```Memory Alignment```. Not all CPUs are built same or have same purpose for that matter. One variational parameter is how a piece of memory is accessed by the processor. Some CPUs (ARMv5 CPU for instance) have the pre-fed instructions to access the aligned memory only. Others (x86-64 here, for instance) are agnostic of the alignment. Things become interesting when Endianness is involved, elicited nicely in the [article](https://blog.quarkslab.com/unaligned-accesses-in-cc-what-why-and-solutions-to-do-it-properly.html).
+
+Since I am not planning for mobile platforms in near future, it would be safe to say that I can be alignment agnostic in this program.
