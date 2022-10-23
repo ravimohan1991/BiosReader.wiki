@@ -4,11 +4,18 @@ As noted [previously](https://github.com/ravimohan1991/BiosReader/wiki/The-Life-
 Now for reference, we shall display a table (from official resource of course)
 ![image](https://user-images.githubusercontent.com/2173654/196929019-b04198c3-bcb8-40d9-ba48-cfca0816b6d8.png)
 
-The u8 buffer such as
+The program input is usually (for Linux and Windows) sysfs table, which is a ram-based filesystem. The way I understand is that a part of hard-disk can be mounted on ram and, can be read from, written to, with some advantages. In fact a quote from [IBM](https://www.ibm.com/docs/en/linux-on-systems?topic=wysk-representation-in-sysfs) 
 ```
-_SM3_�\030\003
+The memory with which Linux is started is the core memory. On the running Linux system, additional memory can be added as hotplug memory. The Linux kernel requires core memory to allocate its own data structures.
+
+In sysfs, both the core memory of a Linux instance and the available hotplug memory are represented in form of memory blocks of equal size. Each block is represented as a directory of the form /sys/devices/system/memory/memory<n>, where <n> is an integer. You can find out the block size by reading the /sys/devices/system/memory/block_size_bytes attribute.
 ```
-represents SMBIOS version 3 entry point structure. From this we will be extracting useful information such as anchor string, checksum, entry point length (hehe talk about oxymoronic stuff), and whatnot. For that we shall focus the attention towards the [code](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/private/dmidecode.c#L5770)
+
+Obtaining the electronics is composed of two parts (again for Linux and Windows)
+1. First we look for the entry point, which is ```/sys/firmware/dmi/tables/smbios_entry_point```, which is essentially a reservoir, if I may, of SMBIOS pre-requisites, as displayed in the table, also known as EPS. So we verify the integrity, to be covered later.
+2. Next we read the file ```/sys/firmware/dmi/tables/DMI``` which may actually contain the data but we need be vigilant nevertheless because of the lies of [BIOS]((https://github.com/ravimohan1991/BiosReader/wiki/The-Life-and-Lies-of-the-BIOS)).
+
+So starting with EPS, we will be extracting useful information such as anchor string, checksum, entry point length (hehe talk about oxymoronic stuff), and whatnot. For that we shall focus the attention towards the [code](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/private/dmidecode.c#L5770)
 ```
 u32 ver;
 u64 offset;
@@ -23,7 +30,7 @@ if (buf[0x06] > 0x20)
 	return 0;
 }
 ```
-The manual also states
+The [manual](https://www.dmtf.org/sites/default/files/standards/documents/DSP0134_3.6.0.pdf) also states
 ```
 The Entry Point Structure and all SMBIOS structures assume a little-endian ordering convention unless
 explicitly specified otherwise, such as multibyte numbers (WORD, DWORD, and so on). These structures
@@ -53,18 +60,40 @@ Next data structure that we contact with is ```QWORD``` (again clearly mentioned
 1. 32-bit computing (colloquially known as x86)
 2. 64-bit computing (colloquially known as x86-64)
 
-In x86 terminology/documentation, a "word" is 16 bits because x86 evolved out of 16-bit [8086](https://en.wikipedia.org/wiki/X86).
+In x86 terminology/documentation, a "word" is 16 bits because x86 evolved out of 16-bit [8086](https://en.wikipedia.org/wiki/X86). 
+Most x86-64 (64-bit ISAs) evolved out of 32-bit ISAs (AArch64, MIPS64, PowerPC64, etc.), or were 64-bit from the start (Alpha), so "word" could mean 32 bits and even 64 bits according to that logic. In fact to quote [wikipedia](https://en.wikipedia.org/wiki/Word_(computer_architecture)#Size_families)
+```
+Another example is the x86 family, of which processors of three different word lengths (16-bit, later 32- and 64-bit) have been released, while word continues to designate a 16-bit quantity
+```
+Hence I shall follow the standard painted later there like so, for the program of course
 
-- x86 word = 2 bytes ((see [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L74)))
-- x86 dword = 4 bytes (double word) ((see [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L75)))
-- x86 qword = 8 bytes (quad word) ((see [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L76)))
-
-Most x86-64 (64-bit ISAs) evolved out of 32-bit ISAs (AArch64, MIPS64, PowerPC64, etc.), or were 64-bit from the start (Alpha), so "word" means 32 bits in that context.
-
-- x86-64 word = 4 bytes
-- x86-64 dword = 8 bytes (double word)
-- x86-64 qword = 16 bytes (quad word), if supported at all
+- word = 2 bytes ((see [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L74)))
+- dword = 4 bytes (double word) ((see [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L75)))
+- qword = 8 bytes (quad word) ((see [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L76)))
 
 Now let me focus some attention towards the (inevitable) notion of ```Memory Alignment```. Not all CPUs are built same or have same purpose for that matter. One variational parameter is how a piece of memory is accessed by the processor. Some CPUs (ARMv5 CPU for instance) have the pre-fed instructions to access the aligned memory only. Others (x86-64 here, for instance) are agnostic of the alignment. Things become interesting when Endianness is involved, elicited nicely in the [article](https://blog.quarkslab.com/unaligned-accesses-in-cc-what-why-and-solutions-to-do-it-properly.html).
 
 Since I am not planning for mobile platforms in near future, it would be safe to say that I can be alignment agnostic in this program.
+
+Moving on, we [line](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/private/dmidecode.c#L5793)
+```
+offset = QWORD(buf + 0x10);
+``` 
+is of particular interest, in the sense, also in accordance with the table, the last section which represents the 64-bit physical starting address of the read-only SMBIOS Structure Table, which **can** start at any **64-bit address**. This area contains all of the SMBIOS structures fully packed together.
+
+From the ```word``` discussion above, we can safely conclude  that the data structure apt for the section is ```QWORD``` (since the instruction mentions 64-bit address). Furthermore, if the program running environment is little-endian, then we don't need any conversion in the first place. The data structure is ([code](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L47-L50))
+```
+typedef struct
+{
+	u32 l;
+	u32 h;
+} u64;
+```
+I think we need to make a chart for the sizes of various data-structures we are using and making composition of
+
+1. x86-64 architecture
+
+Data Structure | Size (in Bytes) | Description
+------------|---------------|-------------
+`u8` | 1 | Unsigned char
+`u16` | 
