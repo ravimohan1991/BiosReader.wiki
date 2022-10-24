@@ -91,9 +91,19 @@ typedef struct
 ```
 I think we need to make a chart for the sizes of various data-structures we are using and making composition of
 
-1. x86-64 architecture
+1. x86-64 architecture primitive types
 
-Data Structure | Size (in Bytes) | Description
-------------|---------------|-------------
-`u8` | 1 | Unsigned char
-`u16` | 
+Data Structure | Size (in Bytes) | Description | Pointer Size (in Bytes)
+------------|---------------|-------------|-------------
+`u8` | 1 | Unsigned char | 8
+`u16` | 2 | Unsigned short | 8
+`u32` | 4 | unsigned int | 8
+`i16` | 2 | signed short | 8
+
+Clearly, to make a relevant composite type I can just use the C structure. So as per the [code](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/types.h#L74), ```word```, ```dword```, and ```qword``` have sizes of 2, 4, and 8 respectively.
+
+2. x86-32 architecture primitive types, I think, have the same size, except pointer size is half, i.e 4 bytes.
+
+Now the fun begins. Consider a x86-64 architecture system. The ```buff``` (pointer) variable is 8 bytes, ```offset``` is 8 bytes and I see typecasting from ```u8``` pointer to ```u64```
+
+https://www.geeksforgeeks.org/difference-between-const-int-const-int-const-and-int-const/
