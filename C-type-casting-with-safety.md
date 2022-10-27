@@ -99,7 +99,7 @@ For this we shall dive into the "division of registers" (my personal naming!) me
 
 For little-endian format, ```al``` register should contain the lower half of lower half (precisely 1 byte) of ```eax``` register which has the appropriate value, of type unsigned char primitive, ```g``` that we started with!
 
-Final task to translate this machine operation to C programmer's language.
+Final task to translate this machine operation to C programmer's language. Please refer to this [page](https://github.com/ravimohan1991/BiosReader/wiki/Demystifying-the-RAW-BIOS-information).
 
 A distant acquaintance of mine shares some wisdom
 ```
