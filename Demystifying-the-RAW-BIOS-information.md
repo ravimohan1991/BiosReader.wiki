@@ -104,6 +104,6 @@ Clearly, to make a relevant composite type I can just use the C structure. So as
 
 2. x86-32 architecture primitive types, I think, have the same size, except pointer size is half, i.e 4 bytes.
 
-Now the fun begins. Consider a x86-64 architecture system. The ```buff``` (pointer) variable is 8 bytes, ```offset``` is 8 bytes and I see typecasting from ```u8``` pointer to ```u64```
+Now the fun begins. Consider a x86-64 architecture system. The ```buf``` (pointer) variable is 8 bytes, ```offset``` is 8 bytes and I see typecasting from ```u8``` pointer to ```u64```. In order to understand what it really (the confluence of machine and human readable code) means, please read the [page](https://github.com/ravimohan1991/BiosReader/wiki/C-Type-Casting,-Machine-POV). Then it should become obvious that, with little-endian format for the buf pointed data, beginning of electronics information or whatever, the above fashion of typecast, when de-referenced, should fill the lower 32 bits of data first then the next 32 bits at higher block (withing ```u64``` type structure). If the obtained data overflows, i.e higher block starts getting filled, we just return with warning. We only expect 32-bit sizes in this sense.
 
 https://www.geeksforgeeks.org/difference-between-const-int-const-int-const-and-int-const/
