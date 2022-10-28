@@ -106,4 +106,15 @@ Clearly, to make a relevant composite type I can just use the C structure. So as
 
 Now the fun begins. Consider a x86-64 architecture system. The ```buf``` (pointer) variable is 8 bytes, ```offset``` is 8 bytes and I see typecasting from ```u8``` pointer to ```u64```. In order to understand what it really (the confluence of machine and human readable code) means, please read the [page](https://github.com/ravimohan1991/BiosReader/wiki/C-Type-Casting,-Machine-POV). Then it should become obvious that, with little-endian format for the buf pointed data, beginning of electronics information or whatever, the above fashion of typecast, when de-referenced, should fill the lower 32 bits of data first then the next 32 bits at higher block (withing ```u64``` type structure). If the obtained data overflows, i.e higher block starts getting filled, we just return with warning. We only expect 32-bit sizes in this sense.
 
+Next we dissect the [line](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/private/dmidecode.c#L5802)
+```
+dmi_table(((off_t)offset.h << 32) | offset.l,
+		DWORD(buf + 0x0C), 0, ver, devmem, flags | FLAG_STOP_AT_EOT);
+```
+which is a plight to trim off the upper half of ```u64``` type struct and work with the 32-bit part to act as a base (or offset) for subsequent reading of SMBIOS file from that certain defined offset (or base if I may). Again the table can show that the offset of 0x0C is the location of structure size and, since as per the standard of [version 3](https://www.dmtf.org/sites/default/files/standards/documents/DSP0134_3.6.0.pdf) are the absence of such information in the table above, the number of structures is hand-fed 0. Furthermore we provide the extracted version along with the filename containing the actual DMI structures (electronics information), which, for Linux, is "/sys/firmware/dmi/tables/DMI". Finally the flag marking is as follows
+1. [FLAG_NO_FILE_OFFSET](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/private/dmidecode.c#L139): As the name suggests (obviously?), should the file be read with zero offset? If yes, then set the flag.
+2. [FLAG_STOP_AT_EOT](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/private/dmidecode.c#L140): As per the [standard manual](https://www.dmtf.org/sites/default/files/standards/documents/DSP0134_3.6.0.pdf), page 150, [h](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/public/dmidecode.h#L140).type == 127 marks the end of the table (EOT) for version 3. So we do so [here](https://github.com/ravimohan1991/BiosReader/blob/b5e14cd6c493d03fdb2fcf345665b89c28b47639/src/private/dmidecode.c#L5573)!
+
+So in the routine ```dmi_table```, first the check of version relevancy is performed and after that the parsing is done!
+
 https://www.geeksforgeeks.org/difference-between-const-int-const-int-const-and-int-const/
