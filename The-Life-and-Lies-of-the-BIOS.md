@@ -2,7 +2,7 @@ So the context becomes clear with nothing left except to ponder the role and, th
 
 What I am writing is not just a note to my future self, hopefully well versed with [```Karma```](https://github.com/ravimohan1991/KarmaEngine), rather a caution to my present self about the obviousness of extravagance that has only painful nerdy, and not pedantic (?), consequences (i.e forgetting the full form of [DPI](https://support.microsoft.com/en-us/topic/how-do-i-change-mouse-sensitivity-dpi-11c0e36c-e348-526b-fdde-80c5d41f606f)).
 
-I believe that one should be able to understand, develop, and express his knowledge about anything he desires within the realm of practicality. Nature certainly grants this mysterious gift for a lifetime, free of any attached strings. Maybe too free but I digress...
+I believe that one should be able to understand, develop, and express his knowledge about anything he desires within the realm of practicality. Nature certainly grants this mysterious gift, from a POV, for a lifetime, free of any attached strings. Maybe too free but I digress...
 
 That basically brings me to the pondering I observed and noted in the beginning. If I am to be a custom computer builder who likes to brew software(s) upon the electronics I acquire, assemble, and arduously work with, then I better know what I assembled is perfectly clear from the experience that I harvest which includes imperfection (originating from the environmental and historic extravagance). [BIOS](https://en.wikipedia.org/wiki/BIOS) is the very "thing" that comes under scanner in this context! 
 
